@@ -27,11 +27,13 @@ window.__eventUrl = (page, state, start = 0) =>
 
 window.__rec = (p, tag) => ({
   asin: p.asin, tag, title: p.title,
-  price: p.price?.priceToPay?.price, list: p.price?.basisPrice?.price,
+  price: +p.price?.priceToPay?.price, basis: +p.price?.basisPrice?.price,
+  basisLabel: p.price?.basisPrice?.label, // 'Typical:' = Amazon's own recent price; 'List:' = seller-supplied RRP
+  brand: p.meta?.brandId,
   type: p.dealDetails?.type, state: p.dealDetails?.state,
   badge: (p.dealBadge?.label?.content?.fragments || []).map(f => f.text).join(''),
   ends: (p.dealBadge?.messaging?.content?.fragments || []).map(f => f.text || f.countdownTimer?.targetTime).join(''),
-  rating: p.customerReviews?.rating?.shortDisplayString, n: p.customerReviews?.count?.value,
+  rating: +p.customerReviews?.rating?.shortDisplayString, n: p.customerReviews?.count?.value,
 });
 
 // 3. Harvest the deal set: departments x price bands, 8 concurrent fetches.
@@ -74,6 +76,8 @@ window.__searchDeals = function (Q) {
           list: c.querySelector('.a-text-price .a-offscreen')?.textContent,
           flag: m[0], sponsored: /Sponsored/.test(t.slice(0, 80)),
           rating: (t.match(/([\d.]+) out of 5 stars \(([\d.,K]+)\)/) || []).slice(1).join('/'),
+          basisLabel: (t.match(/(List|Typical):/) || [])[1] || '',
+          low: (t.match(/\d+-day low|Lowest price in \d+ days/i) || [])[0] || '',
           title: c.querySelector('img.s-image')?.alt || '',
         });
       });

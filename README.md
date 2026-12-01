@@ -53,7 +53,7 @@ Anonymous, cheap, stateless — start here:
   first fetch of a session.
 - **`amazon-shortlist`** — need → category → search → verified candidates.
 - **`amazon-listing-check`** — price, stock, rating, seller, specs for named ASINs.
-- **`amazon-event-deals`** — cross-reference a shopping list against a live sales event (Cyber Monday, Black Friday, Prime Day) before it ends: deal-countdown flags on search cards, plus the event page's own deal feed (`scripts/event_deals.js`; feed filter format documented in the skill).
+- **`deal-harvesting`** — cross-reference a shopping list against a live sales event (Cyber Monday, Black Friday, Prime Day) before it ends: deal-countdown flags on search cards, plus the event page's own deal feed (`scripts/deal_harvesting.js`; feed filter format documented in the skill).
 - **`amazon-marketplace-config`** — which storefront, currency, postcode and
   egress country an answer should be built from, resolved from the stored
   delivery address. Read before anything that quotes a price or a date.

@@ -1,10 +1,10 @@
 ---
-name: amazon-event-deals
+name: deal-harvesting
 description: Cross-reference a shopping list against a live Amazon sales event (Cyber Monday, Black Friday, Prime Day, Prime Big Deal Days) before it ends. Finds which wanted items, or acceptable alternatives, carry an event deal right now, by reading the event page's own deal feed and the deal countdown on search cards. Use on "check the Cyber Monday deals for my list", "is any of this on sale for Prime Day", "anything on my priorities in the Black Friday deals", or with an event-page URL.
 allowed-tools: Read, Bash(python3 *), Bash(curl *), mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__tabs_close_mcp, mcp__agent-browser__browser_navigate, mcp__agent-browser__browser_evaluate, mcp__playwright__browser_navigate, mcp__playwright__browser_evaluate
 ---
 
-# Amazon event deals
+# Deal harvesting (Amazon events)
 
 > **Browser:** a signed-in amazon.com session, either the agent browser or the user's
 > Chrome (see [`reference/browser-route.md`](../../reference/browser-route.md)). All
@@ -50,7 +50,7 @@ Cell Phones 2335753011, Amazon Devices 16333373011, Appliances 2619526011, Baby
 
 ## Two routes, use both
 
-The helpers are in [`scripts/event_deals.js`](../../scripts/event_deals.js). Paste the
+The helpers are in [`scripts/deal_harvesting.js`](../../scripts/deal_harvesting.js). Paste the
 file into `javascript_tool` once per tab; it defines the functions on `window`.
 
 1. **Keyword route (main).** Ordinary search cards for a live deal carry the same
@@ -70,6 +70,30 @@ file into `javascript_tool` once per tab; it defines the functions on `window`.
 
 Don't wrap a long run in `await`: the browser tool times out after 45 s. Start the job,
 then poll it in a later call with a wait of about 30 s.
+
+## Steal or marketing? (learned 2026-12-01)
+
+A deal badge doesn't make a price good. Most "% off" figures are measured against a
+seller-supplied list price. Screen in three steps:
+
+1. **Basis label.** The struck-through price is labelled `Typical:` (Amazon's own recent
+   price) or `List:` (seller RRP, often inflated). Of 37k Cyber Monday 2026 feed deals,
+   about 21k were measured against `List:`. Only trust a discount measured against `Typical:`, and even
+   that can be gamed. Example: hearing aids at $129 "typical $639".
+2. **Amazon's own low badges.** `30-day low`, `90-day low` and `365-day low` on search cards
+   are better evidence than the percentage.
+3. **Price history.** camelcamelcamel `https://camelcamelcamel.com/product/<ASIN>`
+   gives Amazon and third-party lowest, highest, current and average. Load the pages one
+   at a time in the tab and wait about 6 s each. Parallel `fetch` got HTTP 429 and a
+   Cloudflare interstitial, which cleared on its own after a wait. Never try to solve
+   a challenge. Read the rows from the rendered page:
+   `[...document.querySelectorAll('tr')].slice(1,3)`.
+   It's a steal if the deal price is at or near the all-time low and well under the
+   average. Price equal to the average is marketing. Example: Kindle Paperwhite Signature
+   at $179.99 "28% off", where the camel average was $182.34.
+
+Keep event-page data in its own tab. Navigating that tab away from amazon.com loses
+`window.__D` and `window.__S`.
 
 ## Reading a hit
 
