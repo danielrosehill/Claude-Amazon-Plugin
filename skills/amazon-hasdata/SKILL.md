@@ -1,6 +1,6 @@
 ---
 name: amazon-hasdata
-description: Search Amazon and read product data (price, image, rating, delivery for a ZIP or country) through HasData's hosted Amazon API instead of scraping. 10 credits a call, free plan ~100 calls a month. The first route for Amazon search and listing data; use when an agent needs Amazon candidates, prices or thumbnails for a shortlist or research run.
+description: Search Amazon and read product data (price, image, rating, delivery for a ZIP or country) through HasData's hosted Amazon API instead of scraping. 10 credits a call, free plan ~100 calls a month. Optional: the browser is the default route (Daniel, 2026-12-01); use this for bulk lookups or when no browser session is available.
 allowed-tools: Bash(python3 *), Bash(with-secrets *), Read, Write
 ---
 
