@@ -70,6 +70,8 @@ unclear). Run them in the agent browser with `scripts/pw_runner.py`
 `amazon-search` — e.g. `reputable_fast` when speed matters, `budget` with the
 user's real number.
 
+Apply `amazon-shortlist`'s established-brand gate before judging (default on).
+
 Judge each candidate against every must from what the listing actually says
 (title, bullets, product details; the manufacturer's datasheet when the listing
 is silent). An unverified must is `unknown`, which keeps an item a `candidate`,

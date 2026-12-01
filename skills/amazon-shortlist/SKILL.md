@@ -57,6 +57,44 @@ Grid output is for shortlisting only. Before spending listing fetches:
 
 Aim to take **four to seven ASINs** into the next step.
 
+### Established-brand gate (default on)
+
+Shortlist brands that have a real trade history: a manufacturer that sold
+through distributors, trade suppliers or its own catalogue before or alongside
+Amazon. Do not shortlist marketplace-native brands that exist only as Amazon
+sellers. They are not always bad products, but the user cannot judge them, and
+Amazon's catalogue is full of them. Sort every brand that reaches this step
+into one of three tiers:
+
+| Tier | Test | Action |
+|---|---|---|
+| **Established** | Off-Amazon history you can verify: trade distributors, a dealer locator, a catalogue predating its Amazon store, category reputation (e.g. hi-vis: Ergodyne, Radians, ML Kishigo, OccuNomix, Portwest) | Shortlist |
+| **Amazon-native, grown up** | Started on Amazon but now has its own site, a wholesale programme and other retailers (e.g. JKSafety: "best seller on Amazon since 2016", sells on jksafety.com and Walmart) | Do not recommend first. Name it once as the budget alternative and say what tier it is in |
+| **Amazon-only** | Made-up brand name, no site or a storefront-only site, no presence off the marketplace | Drop it. Say how many were dropped in one line |
+
+- **Industrial categories favour B2B brands.** For PPE, workwear, tools,
+  fasteners, electrical, storage and shop supplies, the established tier means
+  brands sold through industrial distributors (Grainger, Zoro, MSC, Fastenal,
+  Global Industrial), and they rank ahead of consumer brands. Being listed on
+  one of those distributors' sites is the quickest proof of trade history.
+- Start the sweep with **brand-led queries** ("ergodyne women's vest"), not just
+  the generic phrase. Generic queries fill with Amazon-only brands, and the
+  established makers' new listings often come back with no rating, so they
+  never rank high.
+- On brand-led queries the grid sets `sponsored: true` on established brands
+  as well (Ergodyne, Radians and Kishigo all did on 2026-12-01). Apply the
+  sponsored drop to generic queries only.
+- On brand-led queries the grid `title` is often just the brand name. The real
+  title only appears on the listing fetch, so take the brand's rows to step 4
+  instead of judging them from the grid.
+- When you cannot place a brand, one web search (`<brand> manufacturer
+  distributors`) usually settles it. If it doesn't, call it unverified rather
+  than guessing.
+- `brand-scrub`'s `brands.json`, if present, is authoritative. Its `allow`
+  list is the established tier and its `block` list is Amazon-only.
+
+The user can switch the gate off for a single search ("any brand is fine").
+
 ## 4. Verify the listings
 
 Hand off to `amazon-listing-check` — one call, all ASINs. Nothing gets
