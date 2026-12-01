@@ -48,6 +48,7 @@ specifically *what does Amazon say*.
 
 Anonymous, cheap, stateless — start here:
 
+- **`amazon-hasdata`** — the first route for search and listing data: HasData's hosted Amazon API (`scripts/hasdata_amazon.py`, key in `HASDATA_API_KEY`, 10 credits a call, free plan ~100 calls a month). Returns JSON for a given delivery ZIP or country; nothing scraped locally.
 - **`amazon-fetch-route`** — pick the route, prove it worked. Read before the
   first fetch of a session.
 - **`amazon-shortlist`** — need → category → search → verified candidates.

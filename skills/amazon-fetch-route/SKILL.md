@@ -36,9 +36,10 @@ times. Know the egress country before quoting a price.
 
 | The question is | Use |
 | --- | --- |
+| **Search results, price, rating, image for an ASIN (first route)** | `amazon-hasdata` (hosted API, no scraping) |
 | What products exist, what do reviewers say | `WebSearch` |
-| Price, stock, rating, seller, specs for an ASIN | `amazon_fetch.py listing` |
-| Shortlist candidates for a need | `amazon_fetch.py search` |
+| Price, stock, rating, seller, specs for an ASIN (HasData unavailable or out of credits) | `amazon_fetch.py listing` |
+| Shortlist candidates for a need (HasData unavailable) | `amazon_fetch.py search` |
 | **Prime arrival date, coupons, Prime-exclusive price** | a real signed-in browser |
 | Anything after the local route is walled | a real signed-in browser |
 
