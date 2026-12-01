@@ -13,6 +13,9 @@ Key: HASDATA_API_KEY in the environment (e.g. `with-secrets python3 ...`).
 
 Writes the raw response to stdout as JSON ({"query": ..., "credits": n,
 "results": [...raw responses...]}). --out FILE saves it as well.
+--compact prints one flat record per product instead (asin, title, url, price,
+list_price, discount, currency, prime, delivery, prime_delivery, seller, rating,
+reviews, image, customers_say), the shape a shortlist or candidates.json wants.
 Stdlib only.
 """
 import argparse
@@ -40,6 +43,39 @@ def call(endpoint: str, params: dict) -> dict:
         return {"error": f"HTTP {e.code}", "body": e.read().decode(errors="replace")[:2000]}
 
 
+CUR = {"$": "USD", "£": "GBP", "€": "EUR", "₪": "ILS", "C$": "CAD", "A$": "AUD"}
+
+
+def compact_product(p: dict) -> dict:
+    price, rev, badges = p.get("price") or {}, p.get("reviewsInfo") or {}, p.get("badges") or {}
+    return {
+        "asin": p.get("asin"), "title": p.get("title"), "brand": p.get("brand"), "url": p.get("url"),
+        "price": price.get("currentPrice"), "list_price": price.get("beforePrice"), "discount": price.get("discount"),
+        "currency": CUR.get(price.get("symbol"), price.get("symbol")), "condition": p.get("condition"),
+        "available": p.get("isAvailable"), "prime": badges.get("amazonPrime"),
+        "deal": badges.get("limitedTimeDeal"),
+        "delivery": p.get("deliveryRawDate"), "prime_delivery": p.get("primeMemberDeliveryRawDate"),
+        "seller": p.get("seller"), "shipper": p.get("shipper"),
+        "rating": rev.get("rating"), "reviews": rev.get("totalReviews"),
+        "customers_say": rev.get("customersSay"), "image": p.get("primaryImage"),
+    }
+
+
+def compact_search(r: dict) -> list:
+    out = []
+    for x in r.get("productResults") or []:
+        price, rev = x.get("price") or {}, x.get("reviews") or {}
+        dl, badges = x.get("deliveryInfo") or {}, x.get("badges") or {}
+        out.append({"asin": x.get("asin"), "title": x.get("title"), "url": x.get("url"),
+                    "price": price.get("currentPrice"), "list_price": price.get("beforePrice"),
+                    "currency": CUR.get(price.get("symbol"), price.get("symbol")),
+                    "rating": rev.get("rating"), "reviews": rev.get("totalReviews"),
+                    "prime": badges.get("amazonPrime"), "sponsored": x.get("isSponsored"),
+                    "delivery": dl.get("freeDelivery"), "prime_delivery": dl.get("primeFreeDelivery"),
+                    "bought_past_month": x.get("boughtInPastMonth"), "image": x.get("image")})
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("mode", choices=["search", "product"])
@@ -52,6 +88,7 @@ def main() -> None:
     ap.add_argument("--sort-by", dest="sortBy")
     ap.add_argument("--other-sellers", action="store_true", help="product only; +5 credits")
     ap.add_argument("--out")
+    ap.add_argument("--compact", action="store_true", help="flat record per product (raw still goes to --out)")
     a = ap.parse_args()
     common = {"deliveryZip": a.deliveryZip, "shippingLocation": a.shippingLocation,
               "domain": a.domain, "language": a.language}
@@ -70,6 +107,16 @@ def main() -> None:
     if a.out:
         with open(a.out, "w") as f:
             f.write(text + "\n")
+    if a.compact:
+        rows = []
+        for r in results:
+            if "error" in r:
+                rows.append(r)
+            elif a.mode == "product":
+                rows.append(compact_product(r.get("product") or r))
+            else:
+                rows.extend(compact_search(r))
+        text = json.dumps(rows, indent=2, ensure_ascii=False)
     print(text)
 
 
