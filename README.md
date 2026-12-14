@@ -72,6 +72,7 @@ main browser is never taken over — see
 
 - **`amazon-delivery-check`** — overnight availability, cut-offs, coupons, and
   whether Prime is still in force on the delivery date.
+- **`amazon-image-search`** — image to filtered search for an international ship-to (Lens is app-only on desktop), with the free-shipping-to-destination refinement verified selected.
 - **`amazon-search`** — filtered search with per-card real delivery, using the
   facet grammar and tested extractors in `profiles/amazon-us.json`.
 - **`brand-scrub`** — harvests the brand facet into a durable allow/blocklist, so
