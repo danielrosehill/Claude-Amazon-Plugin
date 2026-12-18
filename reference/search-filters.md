@@ -32,6 +32,7 @@ came back with the right boxes ticked.
 | Delivery Day | Get It by Tomorrow | `p_90:8308921011` |
 | Delivery Day | Add to Delivery (Amazon Day) | `p_90:210940785011` |
 | Customer Reviews | 4 stars & up | `p_72:1248903011` |
+| Free Shipping by Amazon (international ship-to) | Eligible for Free Shipping | `p_n_is_free_shipping:10236242011` |
 
 Group refinement IDs, which appear as `rnid=` after a click and help identify
 which group an unknown node belongs to: `p_85` → `2470954011`, `p_101` →
@@ -112,3 +113,24 @@ filter `href` attributes, returning something like `[BLOCKED: Cookie/query
 string data]` and running nothing. Read the rail with a screenshot of the
 left-hand region, or with a `find`, and recover node IDs by clicking a filter
 and reading the resulting URL out of the tool's tab-context line.
+
+## International ship-to: free-shipping eligibility (Israel)
+
+Verified 2026-12-18 on amazon.com, deliver-to Jerusalem, signed-in agent browser.
+
+- With deliver-to set to a country that has no storefront of its own (Israel), the rail
+  shows **Prime & Delivery → Free Shipping by Amazon → Eligible for Free Shipping**. Its node
+  is `p_n_is_free_shipping:10236242011` (group `rnid` `10236241011`). Profile recipe:
+  `intl_free_shipping`. It is not the US-session `p_76` node.
+- 'pegboard squares' gave 733 results with it on. Without it, the grid mixes eligible
+  and paid-shipping listings, and a sweep easily concludes "almost nothing ships free".
+- Card wording: eligible reads `FREE delivery <date> to Israel on $49 of eligible items`.
+  Not eligible reads `Delivery <date> to Israel` with no FREE; the listing page then shows
+  `AmazonGlobal Shipping $NN` (observed $24-68 for pegboard panels). `extract-results.js`
+  returns `destination`, `shippingCondition` and `intlPaidShipping` for this.
+- Eligible is free only once the eligible items in the basket reach the threshold
+  ($49 on 2026-12-18). Import fees are separate.
+- **The filter needs the session's deliver-to.** `amazon_fetch.py` carries no cookies and
+  resolved to a US ZIP (Storrs Mansfield 06268) from this machine on 2026-12-18, so its
+  delivery strings and any filtered grid describe US delivery. For an international
+  ship-to, search in the agent browser after `amazon-deliver-to`.

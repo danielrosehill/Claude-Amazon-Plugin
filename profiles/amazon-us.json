@@ -6,7 +6,6 @@
   "requires_egress": "US",
   "verified": "2026-08-13",
   "verified_how": "Three passes. (1) Anonymous: filter tokens read off a live search page fetched through a US egress (M247 New York, confirmed via verify_egress), recomposed into one URL and re-fetched to confirm the grammar composes and sorts. (2) Signed-in 2026-08-12: same extraction run in the user's own signed-in Chrome, Prime active, delivering to the session ZIP. (3) Signed-in 2026-08-13: extraction contract pass — per-card delivery, price and ASIN selectors derived across four queries, plus the product-page contract. Passes 1 and 2 disagree, and that disagreement is the most important thing in this file — see session_dependence.",
-
   "session_dependence": {
     "why_it_matters": "The same URL renders a different facet rail depending on session. A profile derived only from an anonymous fetch is wrong in a way that looks complete.",
     "signed_in_prime_only": {
@@ -19,7 +18,6 @@
     },
     "rule": "For anything touching Prime, delivery promises or brand curation, drive the real signed-in browser. Use the anonymous US fetch only for facet grammar that does not depend on membership."
   },
-
   "identifier": {
     "primary": "ASIN",
     "format": "^(B[0-9A-Z]{9}|[0-9]{9}[0-9X])$",
@@ -27,7 +25,6 @@
     "canonical_url": "https://www.amazon.com/dp/{ASIN}",
     "rule": "Quote the ASIN in every recommendation. It is the shortest unambiguous handle, survives title churn, and pastes straight into search."
   },
-
   "search": {
     "base": "https://www.amazon.com/s",
     "query_param": "k",
@@ -49,11 +46,12 @@
       "why": "This is the machine-readable answer to \"what did the filter cost\". Read it before and after applying a stack instead of counting cards; cards are one page, this is the whole result set."
     }
   },
-
   "filters": {
     "p_85": {
       "label": "Delivery",
-      "values": { "2470955011": "All Prime" },
+      "values": {
+        "2470955011": "All Prime"
+      },
       "availability": "signed-in Prime session only"
     },
     "p_90": {
@@ -68,7 +66,9 @@
     },
     "p_101": {
       "label": "Delivery (fastest tier)",
-      "values": { "19346686011": "fastest available tier — label is dynamic" },
+      "values": {
+        "19346686011": "fastest available tier — label is dynamic"
+      },
       "availability": "signed-in Prime session only",
       "label_is_not_stable": "Same ID rendered 'Overnight by 11AM' on 2026-08-12 and 'Tomorrow by 3PM' on 2026-08-13. The label describes the cutoff currently reachable from the session's ZIP at this hour, so it moves with time of day. Cache the ID, read the label live, and never quote a cutoff from this file."
     },
@@ -82,20 +82,34 @@
       },
       "caveat": "Merchant IDs beyond these are per-seller and query-specific; do not hardcode them."
     },
-    "p_72": { "label": "Customer Review", "values": { "1248879011": "4 Stars & Up" } },
+    "p_72": {
+      "label": "Customer Review",
+      "values": {
+        "1248879011": "4 Stars & Up"
+      }
+    },
     "p_n_condition-type": {
       "label": "Condition",
-      "values": { "2224371011": "New", "2224373011": "Used" }
+      "values": {
+        "2224371011": "New",
+        "2224373011": "Used"
+      }
     },
     "p_76": {
       "label": "Eligible for Free Shipping",
-      "values": { "1249137011": "Free Shipping by Amazon" },
+      "values": {
+        "1249137011": "Free Shipping by Amazon"
+      },
       "availability": "anonymous session only — superseded by p_85 when signed in"
     },
     "p_36": {
       "label": "Price",
       "syntax": "cents, dash-delimited; open-ended on either side",
-      "examples": { "-1500": "Up to $15", "1500-3500": "$15 to $35", "6000-": "$60 & above" },
+      "examples": {
+        "-1500": "Up to $15",
+        "1500-3500": "$15 to $35",
+        "6000-": "$60 & above"
+      },
       "arbitrary_ranges_work": "CONFIRMED 2026-08-13. The buckets the rail offers are query-derived and change between searches ($15-$30 on one query, $15-$35 on another), but the parameter is not limited to them: p_36:2000-2500 — a range never offered — returned 488 results correctly bounded at $20.00 ascending. Compose the user's actual budget; never round it to a bucket."
     },
     "p_123": {
@@ -103,28 +117,58 @@
       "syntax": "numeric global brand ID, one per brand",
       "note": "IDs are stable and global, so an allowlist built once is reusable across every future search. The values offered on any given page are only the brands present in that result set — which is exactly what makes the facet rail the right thing to scrub.",
       "observed": {
-        "3271": "Anker", "48431": "UGREEN", "157711": "Belkin", "2357": "Satechi",
-        "314147": "Kensington", "235284": "StarTech.com", "314074": "OWC",
-        "2003": "Plugable", "6973": "Cable Matters", "251729": "TRIPP LITE",
-        "232887": "Targus", "3104": "Monoprice", "30902": "SABRENT",
-        "5606": "ORICO", "723044": "j5create", "266211": "Baseus",
-        "308445": "HP", "391242": "Lenovo", "42439": "Microsoft", "247341": "Acer",
-        "236374": "Pelican", "339784": "NANUK", "359081": "SKB", "141092": "Seahorse",
-        "178065": "Case Club", "396556": "Condition 1", "83034": "Smatree",
-        "598879": "Eylar", "251638": "RLSOCO", "546420": "MEIJIA",
-        "641810": "CASEMATIX", "503943": "Koah", "238205": "Lykus",
-        "312449": "Lekufee", "98463": "khanka", "362538": "Phenyx Pro", "336604": "Regetek"
+        "3271": "Anker",
+        "48431": "UGREEN",
+        "157711": "Belkin",
+        "2357": "Satechi",
+        "314147": "Kensington",
+        "235284": "StarTech.com",
+        "314074": "OWC",
+        "2003": "Plugable",
+        "6973": "Cable Matters",
+        "251729": "TRIPP LITE",
+        "232887": "Targus",
+        "3104": "Monoprice",
+        "30902": "SABRENT",
+        "5606": "ORICO",
+        "723044": "j5create",
+        "266211": "Baseus",
+        "308445": "HP",
+        "391242": "Lenovo",
+        "42439": "Microsoft",
+        "247341": "Acer",
+        "236374": "Pelican",
+        "339784": "NANUK",
+        "359081": "SKB",
+        "141092": "Seahorse",
+        "178065": "Case Club",
+        "396556": "Condition 1",
+        "83034": "Smatree",
+        "598879": "Eylar",
+        "251638": "RLSOCO",
+        "546420": "MEIJIA",
+        "641810": "CASEMATIX",
+        "503943": "Koah",
+        "238205": "Lykus",
+        "312449": "Lekufee",
+        "98463": "khanka",
+        "362538": "Phenyx Pro",
+        "336604": "Regetek"
       }
     },
     "p_n_g-101014971069111": {
       "label": "All Top Brands",
-      "values": { "119653281011": "Top Brands" },
+      "values": {
+        "119653281011": "Top Brands"
+      },
       "availability": "signed-in only",
       "caveat": "Amazon-curated. A useful prior, not a verdict — curation is partly commercial placement."
     },
     "p_n_g-101015887018111": {
       "label": "Premium Brands",
-      "values": { "204376014011": "Premium Brands" },
+      "values": {
+        "204376014011": "Premium Brands"
+      },
       "availability": "signed-in only",
       "caveat": "Same caveat as Top Brands."
     },
@@ -153,7 +197,6 @@
       "note": "Dynamic per category (ports, closure, pattern, length, width…). Never hardcode; read them off the page for the category in play."
     }
   },
-
   "results_page": {
     "note": "Derived in the signed-in browser 2026-08-12 ('hard case with foam') and extended 2026-08-13 across 'usb c hub', 'paper towels' and 'waveshare raspberry pi hat' — three queries chosen to force fast-Prime, same-day and slow-overseas delivery shapes respectively.",
     "card_selector": "[data-component-type=\"s-search-result\"][data-asin]",
@@ -173,7 +216,6 @@
     },
     "brand_source_of_truth": "the p_123 facet rail — scrub brands from there, never from the cards",
     "duplicate_asins": "The same ASIN routinely appears twice on one page, once sponsored and once organic. Dedupe before counting or ranking.",
-
     "structural_hooks": {
       "why": "Amazon's card CSS classes are generated and churn. The data-cy attributes and the udm-* delivery classes are semantic and have held across every query tested. Anchor on these, and treat a-* classes as the fallback inside them.",
       "data_cy": {
@@ -184,7 +226,6 @@
         "delivery-block": "the delivery promise proper, inside delivery-recipe"
       }
     },
-
     "extraction_contract": {
       "asin": "card.dataset.asin",
       "title": "[data-cy=\"title-recipe\"] — innerText",
@@ -200,7 +241,6 @@
       "sponsored": ".puis-sponsored-label-text",
       "refinement_rail": "#s-refinements"
     },
-
     "delivery_grammar": {
       "why": "The primary delivery message is one string carrying three separate facts — when, at what cost, and under what condition. All observed shapes, 2026-08-13, signed-in Prime, one US residential ZIP:",
       "observed": [
@@ -219,13 +259,11 @@
       "range_is_a_tell": "A date range with no Prime badge is the strongest per-card signal of a direct-from-overseas third-party seller. Both such cards in the reference query were unbranded 3P listings. This is a trust signal, not just a speed one.",
       "secondary_line": "No .udm-secondary-delivery-message appeared in any observed result set — the 'Or fastest delivery ...' second line did not render for this Prime session. Read every .udm-*delivery-message node rather than assuming exactly one."
     },
-
     "prime_price": {
       "marker": "the string 'Exclusive Prime price' inside [data-cy=\"price-recipe\"]",
       "means": "The displayed price is available only to Prime members. Relevant when comparing against a non-Prime retailer — it is not the price a non-member pays."
     }
   },
-
   "product_page": {
     "note": "Contract derived on /dp/B0DXJQT19B, signed-in, 2026-08-13. Use this when the search card is not enough — seller identity, offer count and the order-by cutoff only exist here.",
     "asin": "#ASIN input value (also input[name=\"ASIN\"]). Authoritative; do not parse the URL, which carries slugs and tracking segments.",
@@ -255,7 +293,6 @@
       "date_first_available": "ABSENT on the reference listing. The trust rubric wants listing age; on many electronics listings there is no source for it on the page. Say so rather than substituting review count for age."
     }
   },
-
   "recipes": {
     "reputable_fast": {
       "why": "A sensible default: real brands, no third-party junk, actually arrives.",
@@ -279,9 +316,15 @@
     "brand_allowlist": {
       "url": "https://www.amazon.com/s?k={query}&rh=p_123%3A{id}%2Cp_123%3A{id2}&s=price-asc-rank",
       "note": "Repeat p_123 per brand; Amazon ORs values within one facet. Build the id list with the brand-scrub skill."
+    },
+    "intl_free_shipping": {
+      "why": "Ship-to is a country with no Amazon storefront of its own (Israel). Keeps only listings Amazon will ship there free once the basket of eligible items passes the threshold.",
+      "url": "https://www.amazon.com/s?k={query}&rh=p_n_is_free_shipping%3A10236242011",
+      "requires": "deliver-to set to the destination country first (amazon-deliver-to), in a signed-in agent browser. The rail label is 'Eligible for Free Shipping' (group rnid 10236241011).",
+      "observed": "'pegboard squares', deliver-to Jerusalem, 2026-12-18: 733 results with the filter on (Daniel, Amazon app). Eligible cards read 'FREE delivery <date> to Israel on $49 of eligible items'. Cards without the filter often read 'Delivery <date> to Israel' with no FREE, and the listing then shows 'AmazonGlobal Shipping $24-68'.",
+      "warn": "'Eligible' is not 'free' for a single cheap item: the basket of eligible items must reach the threshold ($49 on 2026-12-18). Import fees are separate. Not the same node as the US-session p_76 'Free Shipping by Amazon'."
     }
   },
-
   "trust_rubric": {
     "why": "Fakespot (dead 2025-07-01) and ReviewMeta (faded, no successor) are gone, and no API replaced them. Screening is heuristic and must be encoded here.",
     "strong_positive": [
@@ -305,7 +348,6 @@
     ],
     "note": "AI-generated reviews are grammatically clean and varied, so linguistic tells that worked pre-2025 no longer discriminate. Prefer structural signals — seller identity, brand existence off-platform, listing age — over review text."
   },
-
   "access": {
     "api": "none available",
     "paapi5": "DEAD. Returns HTTP 403 AccessDeniedException. Docs 302 to affiliate-program.amazon.com/creatorsapi/docs/en-us/paapiv5-deprecation. Replacement Creators API is gated behind an Associates account with ongoing qualified sales.",
@@ -317,7 +359,6 @@
     },
     "extraction_gotcha": "The Chrome extension blocks JS results that look like cookie or query-string data. Parse facet tokens into separate {facet, id} fields before returning them; returning raw href fragments or 'key=value' strings gets the whole result blocked."
   },
-
   "traps": [
     "Search pages are ~700KB of markdown. Always parse from the saved tool-result file; never read one into context. In the real browser, run a JS extractor that returns only the fields in extraction_contract — never dump page text.",
     "The sort <select> is absent from a plain server-side fetch but present in the real browser at #s-result-sort-select. All six values are now confirmed; the earlier 'undiscoverable' note was a property of the fetch route, not of the page.",

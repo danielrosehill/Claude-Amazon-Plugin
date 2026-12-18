@@ -28,7 +28,7 @@
      which is why this parses structurally instead of regexing the whole string. */
   const readDelivery = (card) => {
     const msg = card.querySelector('.udm-primary-delivery-message');
-    if (!msg) return { promise: null, when: null, speed: 'unknown', shipping: null, shippingCondition: null };
+    if (!msg) return { promise: null, when: null, speed: 'unknown', shipping: null, shippingCondition: null, destination: null, intlPaidShipping: false };
 
     const full = txt(msg);
     const when = txt(msg.querySelector('.a-text-bold'));
@@ -42,7 +42,10 @@
     else if (/^Tomorrow/i.test(when || '')) speed = 'tomorrow';
 
     const fee = rest.match(/\$[\d,.]+\s+delivery/i);
-    const condition = rest.match(/on orders over \$[\d,.]+/i);
+    // US: "on orders over $25". International ship-to: "on $49 of eligible items".
+    const condition = rest.match(/on orders over \$[\d,.]+|on \$[\d,.]+ of eligible items/i);
+    // International ship-to names the country: "Delivery Wed, Dec 30 to Israel".
+    const dest = rest.match(/\bto ([A-Z][A-Za-z ]+?)(?= on | Or |$)/);
 
     return {
       promise: full,
@@ -50,6 +53,9 @@
       speed,
       shipping: fee ? fee[0].replace(/\s+delivery/i, '') : (/FREE delivery/i.test(rest) ? 'free' : null),
       shippingCondition: condition ? condition[0] : null,
+      destination: dest ? dest[1].trim() : null,
+      // Ship-to abroad with no "FREE": not eligible; AmazonGlobal shipping applies (on the listing).
+      intlPaidShipping: !!(dest && !/FREE delivery/i.test(full)),
     };
   };
 
@@ -87,7 +93,9 @@
       deliveryWhen: d.when,
       deliverySpeed: d.speed,                               // today | tomorrow | dated | estimate-range | unknown
       shipping: d.shipping,                                 // "free" | "$3.16" | null
-      shippingCondition: d.shippingCondition,               // "on orders over $25" | null
+      shippingCondition: d.shippingCondition,               // "on orders over $25" | "on $49 of eligible items" | null
+      destination: d.destination,                           // "Israel" on an international ship-to, else null
+      intlPaidShipping: d.intlPaidShipping,                 // true = abroad and not free-eligible
       stars: (txt(c.querySelector('[data-cy="reviews-block"] .a-icon-alt')) || '').slice(0, 24),
       scarcity: (txt(c.querySelector('[data-cy="delivery-recipe"]')) || '').match(/Only \d+ left in stock/i)?.[0] || null,
       sponsored: !!c.querySelector('.puis-sponsored-label-text'),

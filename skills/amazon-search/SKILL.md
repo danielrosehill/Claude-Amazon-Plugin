@@ -55,6 +55,10 @@ Start from a `recipes` entry rather than assembling facets from scratch:
 - `budget` — arbitrary cent ranges work; use the user's real number, never round it to
   one of the buckets the sidebar offers.
 - `brand_allowlist` — once `brand-scrub` has built a list.
+- `intl_free_shipping` — **the default whenever deliver-to is a country with no storefront
+  of its own (Israel).** Adds `p_n_is_free_shipping:10236242011` ("Eligible for Free
+  Shipping"). Leave it off only when the user accepts paid AmazonGlobal shipping. See
+  `reference/search-filters.md`, international ship-to.
 
 Two things that will otherwise waste a cycle:
 
@@ -97,6 +101,10 @@ And on cost:
 - `shippingCondition: "on orders over $25"` — the free claim is conditional on basket
   total. Same-day free delivery carried a $25 minimum, and a $19.98 item's next-day
   promise carried one too. Calling that free for a single-item order is wrong.
+- `shippingCondition: "on $49 of eligible items"` with `destination: "Israel"` — free to
+  Israel once the eligible basket reaches $49. Below that, or with `intlPaidShipping: true`
+  ("Delivery <date> to Israel", no FREE), AmazonGlobal shipping applies: read it on the
+  listing ("AmazonGlobal Shipping $NN") and add it. Import fees are extra either way.
 - `primeExclusivePrice: true` — that price needs a membership. Say so when comparing
   against a non-Prime retailer.
 

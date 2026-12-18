@@ -31,6 +31,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/amazon_fetch.py" search "folding luggage 
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/amazon_fetch.py" search "usb c power bank" --rh p_85:2470955011
 ```
 
+**International ship-to (Israel):** don't sweep with `amazon_fetch.py`. It has no session,
+resolves to a US ZIP, and can't apply the ship-to's free-shipping filter. Set deliver-to
+(`amazon-deliver-to`), then search in the agent browser with `amazon-search` and the
+`intl_free_shipping` recipe (`rh=p_n_is_free_shipping:10236242011`) on by default. Read
+the free threshold from the card ("on $49 of eligible items") and plan the basket to
+reach it.
+
 Run **several differently-phrased queries**, not one. Amazon's index is
 title-driven and sellers optimise titles differently across the same category —
 one query surfaced only two-wheel hand trucks, another only four-caster carts,
